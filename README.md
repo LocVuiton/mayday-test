@@ -1,6 +1,6 @@
 # Hướng dẫn cài đặt & chạy API Auto-Test — Mayday
 
-Tài liệu dành cho các đội **Backend Node.js** muốn chạy bộ kiểm thử API của dự án Mayday trên backend của mình. Bộ test dùng **Jest + Supertest**, gửi request HTTP tới service đang chạy và không import mã nguồn backend.
+Tài liệu dành cho các đội **Backend** (Node.js, Java Spring Boot, v.v.) muốn chạy bộ kiểm thử API của dự án Mayday trên backend của mình. Bộ test dùng **Jest + Supertest**, gửi request HTTP tới service đang chạy và không import mã nguồn backend.
 
 > **Phạm vi hiện tại:** 1.728 test case thuộc Week 1–10.
 
@@ -18,7 +18,7 @@ Bộ test chạy theo kiểu **black-box API testing**: mỗi backend chỉ cầ
    - Phải khai báo rõ URL, hostname xác nhận, môi trường test, tên database test và đường dẫn adapter.
    - Database name phải có chữ `test`; hostname xác nhận phải trùng chính xác hostname trong URL.
    - Backend deploy phải dùng HTTPS. HTTP chỉ được phép với địa chỉ loopback như `127.0.0.1`.
-   - URL chỉ được gồm origin, không kèm credentials, path, query hoặc fragment.
+   - URL chỉ được gồm origin và tùy chọn base path/context-path (ví dụ `http://127.0.0.1:8080` hoặc `http://127.0.0.1:8080/mayday`), không kèm credentials, query, fragment hoặc đường dẫn chứa `..`.
 
 3. **Tài khoản và dữ liệu do suite sở hữu**
    - Suite đăng ký tài khoản qua API rồi mới nhờ adapter nâng quyền.
@@ -94,7 +94,7 @@ Với deploy target, điền URL HTTPS và hostname tương ứng vào `.env.tes
 - `MAYDAY_TEST_ADAPTER` có thể là đường dẫn tương đối tính từ thư mục repository hoặc đường dẫn tuyệt đối.
 - `MAYDAY_TEST_CONFIRM_HOST` phải khớp chính xác hostname trong URL.
 - `MAYDAY_TEST_DB_NAME` phải là database test riêng và tên phải chứa `test` (ví dụ `mayday_test`).
-- Backend deploy ngoài loopback bắt buộc dùng HTTPS; URL không được có path, query, fragment hoặc username/password.
+- Backend deploy ngoài loopback bắt buộc dùng HTTPS; URL chỉ gồm origin và tùy chọn base path/context-path (không có query, fragment, credentials hoặc `..`).
 - Không lưu credentials vào test script hoặc commit secrets. Mỗi đội tự cấu hình adapter an toàn cho môi trường của mình.
 
 ---
@@ -188,6 +188,12 @@ Mọi hàm nhận `expectedDatabaseName`. Cách kết nối thực tế và xác
 
 Adapter theo từng đội có thể dùng MySQL, PostgreSQL hoặc Supabase; bộ test không ép buộc một driver hay cách kết nối cụ thể.
 
+### Lưu ý thêm cho Backend Java Spring Boot
+
+- Bộ test nạp `MAYDAY_TEST_ADAPTER` bằng Node.js `require()`. Với Spring Boot, cách gọn nhất là viết một adapter Node.js mỏng dùng `fetch()` gọi sang controller `@Profile("test")` nội bộ trên Spring Boot (xử lý cả DB fixture lẫn các runtime hook trong JVM như test `Clock`, expired JWT, OTP/MinIO fault injection), hoặc kết hợp `pg`/`mysql2` với các endpoint hook đó.
+- Nếu Spring Boot dùng `server.servlet.context-path` (ví dụ `/mayday`), đặt `MAYDAY_TEST_BASE_URL=http://127.0.0.1:8080/mayday`.
+- Đảm bảo Jackson dùng `SNAKE_CASE`, tắt scalar coercion (`1003`), giữ field `null`, serialize timestamp dạng ISO-8601, map đầy đủ mã lỗi trong `@RestControllerAdvice` + Spring Security (`AuthenticationEntryPoint` -> `9998`, `AccessDeniedHandler` -> `1009`, `RequestRejectedHandler` -> `1003`), và hỗ trợ multipart `images[]` (>10MB trả `1006`).
+
 ---
 
 ## 8. Lưu ý từ workbook và giả định API
@@ -216,7 +222,8 @@ Các suite chưa được chạy với API thật vì cần URL backend, databas
 | `Set MAYDAY_TEST_ADAPTER...` | Chưa đặt adapter hoặc đường dẫn sai | Đặt đường dẫn tương đối từ repository hoặc đường dẫn tuyệt đối tới adapter |
 | `Set MAYDAY_TEST_CONFIRM_HOST...` | Host xác nhận không khớp URL | Đặt bằng chính xác hostname của `MAYDAY_TEST_BASE_URL` |
 | `Deployment targets must use HTTPS...` | Target deploy dùng HTTP | Dùng HTTPS; HTTP chỉ dùng được với loopback local |
-| `MAYDAY_TEST_BASE_URL must contain only the origin...` | URL có thêm path, query, fragment hoặc credentials | Chỉ đặt scheme + hostname + port |
+| `MAYDAY_TEST_BASE_URL must not contain credentials, query, or fragment.` | URL có thêm query, fragment hoặc credentials | Chỉ đặt scheme + hostname + port (và tùy chọn context-path sạch) |
+| `MAYDAY_TEST_BASE_URL contains an invalid base path.` | Base path chứa `..` hoặc dấu `/` lặp | Dùng context-path sạch, ví dụ `/mayday` |
 | Adapter không xác nhận test database | Adapter chưa kiểm tra đúng database thực tế | Hoàn thiện `assertTestDatabase()` trước khi chạy suite |
 | `ECONNREFUSED` / timeout | Backend chưa chạy, sai port hoặc không truy cập được | Khởi động service, kiểm tra URL/port/firewall |
 | `The target adapter must implement ...()` | Adapter thiếu hook mà suite cần | Bổ sung hook tương ứng từ `adapter.example.js` |

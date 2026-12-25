@@ -221,8 +221,9 @@ function expectCode(response, expected) {
 
 function isSafeError(response) {
     const message = String(response?.body?.message || '');
-    expect(message).not.toMatch(/stack trace|select\s+.+\s+from|syntax error|node_modules|\.js:\d+|password_hash/i);
-    expect(JSON.stringify(response?.body || {})).not.toMatch(/password_hash|stack trace|node_modules|\.js:\d+/i);
+    const leakPattern = /stack trace|select\s+.+\s+from|syntax error|node_modules|\.js:\d+|\.java:\d+|org\.springframework|org\.hibernate|org\.postgresql|jakarta\.|javax\.|PSQLException|SQLException|NullPointerException|password_hash/i;
+    expect(message).not.toMatch(leakPattern);
+    expect(JSON.stringify(response?.body || {})).not.toMatch(leakPattern);
 }
 
 function jwtPayload(token) {

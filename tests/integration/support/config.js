@@ -38,8 +38,15 @@ function loadIntegrationConfig(env = process.env) {
         throw new Error('Deployment targets must use HTTPS; local loopback targets may use HTTP or HTTPS.');
     }
 
-    if (url.pathname !== '/' || url.search || url.hash || url.username || url.password) {
-        throw new Error('MAYDAY_TEST_BASE_URL must contain only the origin, without credentials, path, query, or fragment.');
+    if (url.search || url.hash || url.username || url.password) {
+        throw new Error('MAYDAY_TEST_BASE_URL must not contain credentials, query, or fragment.');
+    }
+
+    const rawUrl = String(env.MAYDAY_TEST_BASE_URL).trim();
+    const rawPath = rawUrl.slice(url.origin.length);
+    const normalizedPath = url.pathname.replace(/\/+$/, '');
+    if (/(?:^|\/)\.\.(?:\/|$)|%2e%2e/i.test(rawPath) || /\/{2,}/.test(normalizedPath)) {
+        throw new Error('MAYDAY_TEST_BASE_URL contains an invalid base path.');
     }
 
     if (env.MAYDAY_TEST_CONFIRM_HOST !== url.hostname) {
@@ -47,7 +54,7 @@ function loadIntegrationConfig(env = process.env) {
     }
 
     return {
-        baseUrl: url.origin,
+        baseUrl: `${url.origin}${normalizedPath}`,
         databaseName: env.MAYDAY_TEST_DB_NAME,
         targetName: env.MAYDAY_TEST_TARGET_NAME || url.hostname,
         adapterPath: path.resolve(process.cwd(), env.MAYDAY_TEST_ADAPTER),
