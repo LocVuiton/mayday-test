@@ -190,7 +190,7 @@ Adapter theo từng đội có thể dùng MySQL, PostgreSQL hoặc Supabase; b�
 
 ### Lưu ý thêm cho Backend Java Spring Boot
 
-- Bộ test nạp `MAYDAY_TEST_ADAPTER` bằng Node.js `require()`. Với Spring Boot, cách gọn nhất là viết một adapter Node.js mỏng dùng `fetch()` gọi sang controller `@Profile("test")` nội bộ trên Spring Boot (xử lý cả DB fixture lẫn các runtime hook trong JVM như test `Clock`, expired JWT, OTP/MinIO fault injection), hoặc kết hợp `pg`/`mysql2` với các endpoint hook đó.
+- Bộ test nạp `MAYDAY_TEST_ADAPTER` bằng Node.js `require()`. Repository đã có sẵn adapter cầu nối HTTP không cần thêm dependency tại [http-bridge.adapter.js](./tests/integration/adapters/http-bridge.adapter.js) cùng đặc tả đầy đủ 35 endpoint tại [HTTP_BRIDGE_CONTRACT.md](./tests/integration/adapters/HTTP_BRIDGE_CONTRACT.md). Chỉ cần đặt `MAYDAY_TEST_ADAPTER=./tests/integration/adapters/http-bridge.adapter.js` và triển khai controller `@Profile("test")` nội bộ trên Spring Boot (hoặc tự viết adapter lai dùng `pg`/`mysql2` + endpoint hook).
 - Nếu Spring Boot dùng `server.servlet.context-path` (ví dụ `/mayday`), đặt `MAYDAY_TEST_BASE_URL=http://127.0.0.1:8080/mayday`.
 - Đảm bảo Jackson dùng `SNAKE_CASE`, tắt scalar coercion (`1003`), giữ field `null`, serialize timestamp dạng ISO-8601, map đầy đủ mã lỗi trong `@RestControllerAdvice` + Spring Security (`AuthenticationEntryPoint` -> `9998`, `AccessDeniedHandler` -> `1009`, `RequestRejectedHandler` -> `1003`), và hỗ trợ multipart `images[]` (>10MB trả `1006`).
 
