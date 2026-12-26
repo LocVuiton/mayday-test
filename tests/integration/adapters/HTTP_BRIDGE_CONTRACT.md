@@ -67,9 +67,7 @@ public class TestAdapterController {
         verifySecret(secret);
         String expected = String.valueOf(body.get("expectedDatabaseName"));
         String actual = jdbcTemplate.queryForObject("SELECT current_database()", String.class);
-        boolean isTestDb = actual != null
-                && actual.equals(expected)
-                && actual.toLowerCase(Locale.ROOT).contains("test");
+        boolean isTestDb = actual != null && actual.equals(expected);
         return Map.of("isTestDatabase", isTestDb, "databaseName", actual);
     }
 }

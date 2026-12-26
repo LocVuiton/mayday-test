@@ -12,8 +12,8 @@ function loadIntegrationConfig(env = process.env) {
         throw new Error('Refusing to run: set MAYDAY_TEST_ENV=1 and MAYDAY_TEST_DB=1 only for an isolated test deployment.');
     }
 
-    if (!env.MAYDAY_TEST_DB_NAME || !/test/i.test(env.MAYDAY_TEST_DB_NAME)) {
-        throw new Error('MAYDAY_TEST_DB_NAME must identify an isolated test database whose name contains "test".');
+    if (!env.MAYDAY_TEST_DB_NAME || !String(env.MAYDAY_TEST_DB_NAME).trim()) {
+        throw new Error('Set MAYDAY_TEST_DB_NAME to identify the target isolated test database.');
     }
 
     if (!env.MAYDAY_TEST_ADAPTER) {

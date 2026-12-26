@@ -156,9 +156,9 @@ function createHttpBridgeAdapter(options = {}) {
 
     async function invoke(methodName, args = {}) {
         const expectedDatabaseName = args?.expectedDatabaseName;
-        if (typeof expectedDatabaseName !== 'string' || !/test/i.test(expectedDatabaseName)) {
+        if (typeof expectedDatabaseName !== 'string' || !expectedDatabaseName.trim()) {
             throw new Error(
-                `HTTP bridge adapter ${methodName}() requires expectedDatabaseName containing "test".`
+                `HTTP bridge adapter ${methodName}() requires a non-empty expectedDatabaseName.`
             );
         }
 

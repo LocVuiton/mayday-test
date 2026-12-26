@@ -16,7 +16,7 @@ Bộ test chạy theo kiểu **black-box API testing**: mỗi backend chỉ cầ
 
 2. **Có các bước chặn trước khi gửi request**
    - Phải khai báo rõ URL, hostname xác nhận, môi trường test, tên database test và đường dẫn adapter.
-   - Database name phải có chữ `test`; hostname xác nhận phải trùng chính xác hostname trong URL.
+   - Hostname xác nhận phải trùng chính xác hostname trong URL; tên database phải được khai báo và xác minh qua adapter.
    - Backend deploy phải dùng HTTPS. HTTP chỉ được phép với địa chỉ loopback như `127.0.0.1`.
    - URL chỉ được gồm origin và tùy chọn base path/context-path (ví dụ `http://127.0.0.1:8080` hoặc `http://127.0.0.1:8080/mayday`), không kèm credentials, query, fragment hoặc đường dẫn chứa `..`.
 
@@ -93,7 +93,7 @@ Với deploy target, điền URL HTTPS và hostname tương ứng vào `.env.tes
 - Thay `MAYDAY_TEST_BASE_URL`, `MAYDAY_TEST_CONFIRM_HOST`, `MAYDAY_TEST_DB_NAME` và `MAYDAY_TEST_ADAPTER` theo đúng target của nhóm.
 - `MAYDAY_TEST_ADAPTER` có thể là đường dẫn tương đối tính từ thư mục repository hoặc đường dẫn tuyệt đối.
 - `MAYDAY_TEST_CONFIRM_HOST` phải khớp chính xác hostname trong URL.
-- `MAYDAY_TEST_DB_NAME` phải là database test riêng và tên phải chứa `test` (ví dụ `mayday_test`).
+- `MAYDAY_TEST_DB_NAME` phải được khai báo là database test riêng (ví dụ `mayday_test` hoặc `mayday_db`).
 - Backend deploy ngoài loopback bắt buộc dùng HTTPS; URL chỉ gồm origin và tùy chọn base path/context-path (không có query, fragment, credentials hoặc `..`).
 - Không lưu credentials vào test script hoặc commit secrets. Mỗi đội tự cấu hình adapter an toàn cho môi trường của mình.
 
@@ -218,7 +218,7 @@ Các suite chưa được chạy với API thật vì cần URL backend, databas
 |---|---|---|
 | `Set MAYDAY_TEST_BASE_URL...` | Chưa cấu hình URL backend | Đặt `MAYDAY_TEST_BASE_URL` tới service đang chạy |
 | `set MAYDAY_TEST_ENV=1 and MAYDAY_TEST_DB=1` | Thiếu cờ xác nhận môi trường test | Chỉ đặt hai biến bằng `1` sau khi chắc chắn target dùng database test |
-| `MAYDAY_TEST_DB_NAME must identify an isolated test database...` | Tên database thiếu `test` hoặc không phải DB riêng | Dùng database test chuyên biệt, ví dụ `mayday_test` |
+| `Set MAYDAY_TEST_DB_NAME to identify...` | Chưa đặt tên database | Khai báo `MAYDAY_TEST_DB_NAME` trỏ tới database test riêng của nhóm |
 | `Set MAYDAY_TEST_ADAPTER...` | Chưa đặt adapter hoặc đường dẫn sai | Đặt đường dẫn tương đối từ repository hoặc đường dẫn tuyệt đối tới adapter |
 | `Set MAYDAY_TEST_CONFIRM_HOST...` | Host xác nhận không khớp URL | Đặt bằng chính xác hostname của `MAYDAY_TEST_BASE_URL` |
 | `Deployment targets must use HTTPS...` | Target deploy dùng HTTP | Dùng HTTPS; HTTP chỉ dùng được với loopback local |
