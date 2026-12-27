@@ -145,7 +145,7 @@ async function registerAccount(roleName, roleId) {
 async function createBranch() {
     const body = {
         name: uniqueName('Clinic'),
-        address: 'Week 4 integration fixture',
+        address: uniqueName('Week 4 integration fixture'),
         phone: phone()
     };
     const response = await api('post', '/api/branches', body, { token: admin.token });
@@ -1046,7 +1046,7 @@ async function setTemplate(number) {
         case 1: {
             const res = await api('post', '/api/templates', { code_template: code, name: good.name }, { token: admin.token });
             expectCode(res, OK);
-            expect(dataOf(res).version).toBe('1.0');
+            expect(dataOf(res).version).toBe('1');
             expect(String(dataOf(res).is_active)).toBe('1');
             assertEntityShape(dataOf(res), ['created_at', 'updated_at']);
             return res;

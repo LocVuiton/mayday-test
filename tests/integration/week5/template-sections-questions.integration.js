@@ -190,7 +190,7 @@ function templateBody(code = `TMPL_${crypto.randomBytes(7).toString('hex').toUpp
     return {
         code_template: code,
         name: uniqueName('W5Template'),
-        version: '1.0',
+        version: '1',
         is_active: '1'
     };
 }
