@@ -961,8 +961,8 @@ async function runGetListUsers(number) {
             for (let i = 0; i < 6; i += 1) {
                 created.push(await createAdminUser({ roleId: scopedRoleId }));
             }
-            const first = await listUsers({ page: 1, limit: 5 });
-            const second = await listUsers({ page: 2, limit: 5 });
+            const first = await listUsers({ page: 1, limit: 5, role_id: scopedRoleId });
+            const second = await listUsers({ page: 2, limit: 5, role_id: scopedRoleId });
             const ids = [...first.body.data, ...second.body.data].map(item => item.user_id);
             expect(new Set(ids).size).toBe(ids.length);
             expect(new Set(ids)).toEqual(new Set(created.map(userId)));
